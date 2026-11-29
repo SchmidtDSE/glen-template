@@ -1,4 +1,5 @@
-.claude/
+.claude/*
+!.claude/skills/
 
 # Editor / notebook artifacts
 .ipynb_checkpoints/
