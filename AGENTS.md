@@ -139,7 +139,7 @@ Replace every `glen@` ref in `index.html` (core/main.js) and in `layers-input.js
 | `llm` | No | object | LLM config for user-provided key mode (see below) |
 | `welcome` | No | object | `{ "message": "...", "examples": ["...", "..."] }` |
 
-> **Security note:** The public MCP server (`https://duckdb-mcp.nrp-nautilus.io/mcp`) is open — no auth token is required or set. The `mcp-data-server` supports optional bearer token auth: if `MCP_AUTH_TOKEN` is set in the server's environment it enforces auth on all requests; if unset, the server is open. The active deployment does not set `MCP_AUTH_TOKEN`, so no token is needed in client apps.
+> **Security note:** The shared MCP servers (geo-query) require a bearer token since 2026-11-07. The browser never holds it: the page calls its own `/api/mcp`, and nginx (`nginx/mcp.conf`) adds `MCP_AUTH_TOKEN` from the namespace's `duckdb-mcp-tokens` Secret before relaying to the in-cluster server. `MCP_SERVER_URL` in `config.json` is therefore the app's own `https://<host>/api/mcp`.
 
 ### Collection-level fields
 
