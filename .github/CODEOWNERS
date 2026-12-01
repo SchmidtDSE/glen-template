@@ -1,0 +1,8 @@
+# Changes here need a code owner's review before they merge (boettiger-lab/glen-ops#365).
+# nginx/ holds render.sh and the snippets every app's nginx runs at startup, next
+# to its LLM proxy key and MCP token. Apps fetch them at a tagged commit, but the
+# template's own deployment (padus) runs main. k8s/ is what padus runs, and
+# .github/ is what CI runs.
+/nginx/      @cboettig
+/k8s/        @cboettig
+/.github/    @cboettig
