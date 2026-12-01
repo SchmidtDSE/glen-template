@@ -111,3 +111,4 @@ python -m http.server 8000
 - [Configuration reference](https://schmidtdse.github.io/glen/guide/configuration) — all `layers-input.json` fields with examples
 - [Deployment guide](https://schmidtdse.github.io/glen/guide/deployment) — GitHub Pages, Hugging Face Spaces, Kubernetes
 - [Core library](https://github.com/SchmidtDSE/glen) — source code for the map, chat, and agent modules
+
