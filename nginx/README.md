@@ -73,3 +73,4 @@ pod if a value one of them needs is missing.
 padus, the template's own deployment, reads these files from `main`, so it runs
 a change first. Once it is checked there, tag the commit `nginx-vN` and bump the
 tag in each app, the same way as a GLEN pin.
+
