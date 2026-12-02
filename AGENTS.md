@@ -336,7 +336,7 @@ A layer that fails in this app is usually **not** a bug in this repo. Route it:
 |---|---|
 | Config/schema mistake (`collection_id`, asset key, filter syntax) | here |
 | Map/chat/agent behaviour, missing renderer capability | `SchmidtDSE/glen` |
-| The published data or STAC is wrong (bad COG, truncated hex, bogus metadata) | `boettiger-lab/data-workflows` |
+| The published data or STAC is wrong (bad COG, truncated hex, bogus metadata) | `SchmidtDSE/geo-workflows` |
 
 A single investigation often produces issues in two of them — one for the data defect, one
 for the client's inability to cope with it. File both, and cross-reference.
@@ -351,7 +351,7 @@ Why: an issue is read as a *statement of what is true*, not as a transcript. Thr
 read top-down and often only partly — a reader (human or model) who stops after the body,
 or who greps the repo for a dataset name, gets the uncorrected claim and acts on it. A
 correction buried in reply #7 does not reach them. Worse, a plan built on a wrong premise
-propagates: data-workflows#607 proposed rebuilding two collections "to match
+propagates: geo-workflows#607 proposed rebuilding two collections "to match
 `rap-pfg-cover`", which turned out to be truncated itself (#666) — anyone following that
 plan would have rebuilt to a bad reference.
 
