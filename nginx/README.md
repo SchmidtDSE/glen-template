@@ -51,7 +51,7 @@ its env:
 | variable | example |
 |--|--|
 | `GLEN_APP` | the app's name in glen-ops APPS.md, sent as `X-Glen-App` |
-| `LLM_UPSTREAM` | `http://open-llm-proxy.schmidtdse.svc.cluster.local:8002` |
+| `LLM_UPSTREAM` | `http://open-llm-proxy.schmidtdse.svc.cluster.local:8002`; http and no path, because `render.sh` turns it into the `glen_llm` upstream block (see below) |
 | `PROXY_KEY` | from the namespace's proxy key Secret |
 | `MCP_UPSTREAM` | `http://duckdb-mcp.schmidtdse.svc.cluster.local:8000` |
 | `MCP_HOST` | `duckdb-mcp.schmidtdse.svc.cluster.local` |
@@ -67,6 +67,22 @@ its env:
 
 `render.sh` renders only the snippets the server block includes, and stops the
 pod if a value one of them needs is missing.
+
+## Retrying a replica that cannot be reached
+
+A proxy replica can be Ready and still unreachable from other nodes
+(glen-ops#374). Requests sent to it used to hang for nginx's 60s default connect
+timeout and return 504, so one bad replica of three failed about a third of chats.
+The llm snippets now proxy to `glen_llm`, which `render.sh` writes to
+`/etc/nginx/conf.d/glen-llm-upstream.conf` as the Service address listed three
+times. A connect that fails within 5s is retried on a new connection, up to three
+tries, and the Service sends each new connection to a replica picked at random.
+nginx retries a POST only when the request was never sent, and
+`proxy_next_upstream_timeout 30s` keeps a request that timed out waiting for its
+response from being sent again. The proxy still sees its own hostname in `Host`.
+
+The retry hides a bad replica from users, so it does not replace the alert for one
+(glen-ops#374).
 
 ## Changing a snippet
 

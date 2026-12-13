@@ -11,6 +11,7 @@
 # Per-app values (set in the Deployment's env):
 #   GLEN_APP          the app's name in APPS.md; sent as X-Glen-App
 #   LLM_UPSTREAM      e.g. http://open-llm-proxy.schmidtdse.svc.cluster.local:8002
+#                     (http, no path: it becomes the glen_llm upstream block)
 #   PROXY_KEY         the app's key for that proxy
 #   MCP_UPSTREAM      e.g. http://duckdb-mcp.schmidtdse.svc.cluster.local:8000
 #   MCP_HOST          the Host header the MCP server expects
@@ -45,6 +46,27 @@ need() {
 
 apk add --no-cache gettext >/dev/null
 
+# LLM_UPSTREAM is http://host[:port], with no path. LLM_HOST keeps the Host header
+# the proxy saw before glen_llm (render.sh writes the upstream block below).
+if [ -n "${LLM_UPSTREAM:-}" ]; then
+    case $LLM_UPSTREAM in
+        http://*) LLM_HOST=${LLM_UPSTREAM#http://}; LLM_HOST=${LLM_HOST%/} ;;
+        *) echo "glen nginx: LLM_UPSTREAM must be http://host[:port], got $LLM_UPSTREAM" >&2; exit 1 ;;
+    esac
+    case $LLM_HOST in
+        */*) echo "glen nginx: LLM_UPSTREAM must have no path, got $LLM_UPSTREAM" >&2; exit 1 ;;
+    esac
+    export LLM_HOST
+fi
+
+write_llm_upstream() {
+    {
+        echo "upstream glen_llm {"
+        for _ in 1 2 3; do echo "    server $LLM_HOST max_fails=0;"; done
+        echo "}"
+    } > /etc/nginx/conf.d/glen-llm-upstream.conf
+}
+
 if [ -n "${MCP_UPSTREAM:-}" ]; then
     : "${MCP_TILES_SOURCE:=$MCP_UPSTREAM/tiles/}"
     export MCP_TILES_SOURCE
@@ -58,7 +80,7 @@ fi
 : "${CORS_ORIGIN:=*}"
 export CORS_ORIGIN
 
-vars='${GLEN_APP} ${LLM_UPSTREAM} ${PROXY_KEY} ${MCP_UPSTREAM} ${MCP_HOST} ${MCP_TILES_SOURCE} ${MCP_AUTH_TOKEN} ${MCP_SERVER_URL} ${APP_TOKEN} ${AUTH_REALM} ${CORS_ORIGIN}'
+vars='${GLEN_APP} ${LLM_UPSTREAM} ${LLM_HOST} ${PROXY_KEY} ${MCP_UPSTREAM} ${MCP_HOST} ${MCP_TILES_SOURCE} ${MCP_AUTH_TOKEN} ${MCP_SERVER_URL} ${APP_TOKEN} ${AUTH_REALM} ${CORS_ORIGIN}'
 vars="$vars ${APP_NGINX_VARS:-}"
 
 need GLEN_APP
@@ -77,6 +99,14 @@ for name in $(grep -o '/etc/nginx/glen/[a-z0-9-]*\.conf' "$app_conf" | sort -u |
     fi
     envsubst "$vars" < "$here/$name" > "$out/$name"
 done
+
+# The llm snippets proxy to glen_llm: the proxy's Service, listed three times so
+# that a connect which fails is retried on a new connection, which the Service
+# sends to a replica picked at random (glen-ops#374). max_fails=0 because each
+# entry is the Service, not a pod: a failure says nothing about the next connect.
+if grep -q 'glen_llm' "$out"/llm*.conf 2>/dev/null; then
+    write_llm_upstream
+fi
 envsubst "$vars" < "$app_conf" > /etc/nginx/conf.d/default.conf
 
 # Client-side config: no secrets, only the MCP URL and CONFIG_JSON_VARS.
