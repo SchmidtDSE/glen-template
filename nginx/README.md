@@ -10,7 +10,7 @@ fleet-wide change is one edit and a new tag rather than a hand edit per app
 | `limits.conf` | http (outside `server`) | client address from `X-Forwarded-For`, rate and connection limits |
 | `base.conf` | server | document root, CORS headers, `/health` |
 | `llm.conf` | server | `/api/llm/chat/completions` and `/api/llm/models` to open-llm-proxy, everything else under `/api/llm/` 404 |
-| `mcp.conf` | server | `/api/mcp` and `/tiles/` to geo-query |
+| `mcp.conf` | server | `/api/mcp`, `/api/uploads` (PUT, 25 MB) and `/tiles/` to geo-query |
 | `spa.conf` | server | `/`, serving `index.html` uncached |
 | `auth-basic.conf` | server | password login on everything (`/health` and `llm-token.conf` turn it off) |
 | `llm-private.conf` | server | for an app behind a sign-in proxy, in place of `llm.conf`: all of `/api/llm/` relayed, no token, no limits |
