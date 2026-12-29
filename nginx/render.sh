@@ -15,6 +15,7 @@
 #   MCP_UPSTREAM      e.g. http://duckdb-mcp.schmidtdse.svc.cluster.local:8000
 #   MCP_HOST          the Host header the MCP server expects
 #   MCP_TILES_SOURCE  tile URL prefix the server returns; default MCP_UPSTREAM/tiles/
+#   MCP_EXPORTS_SOURCE export URL prefix the server returns; default MCP_TILES_SOURCE with exports/ for tiles/
 #   MCP_AUTH_TOKEN    bearer token for the MCP server
 #   MCP_SERVER_URL    absolute https://<host>/api/mcp, written into config.json
 #   APP_NGINX_VARS    more variables for the app's own block, e.g. '${SDM_AUTH_TOKEN}'
@@ -48,6 +49,9 @@ apk add --no-cache gettext >/dev/null
 if [ -n "${MCP_UPSTREAM:-}" ]; then
     : "${MCP_TILES_SOURCE:=$MCP_UPSTREAM/tiles/}"
     export MCP_TILES_SOURCE
+    # Export links the server returns (geo-query#671) sit beside its tiles.
+    : "${MCP_EXPORTS_SOURCE:=${MCP_TILES_SOURCE%tiles/}exports/}"
+    export MCP_EXPORTS_SOURCE
 fi
 
 if [ -z "${APP_TOKEN:-}" ] && [ -f /etc/nginx/auth/htpasswd ]; then
@@ -58,7 +62,7 @@ fi
 : "${CORS_ORIGIN:=*}"
 export CORS_ORIGIN
 
-vars='${GLEN_APP} ${LLM_UPSTREAM} ${PROXY_KEY} ${MCP_UPSTREAM} ${MCP_HOST} ${MCP_TILES_SOURCE} ${MCP_AUTH_TOKEN} ${MCP_SERVER_URL} ${APP_TOKEN} ${AUTH_REALM} ${CORS_ORIGIN}'
+vars='${GLEN_APP} ${LLM_UPSTREAM} ${PROXY_KEY} ${MCP_UPSTREAM} ${MCP_HOST} ${MCP_TILES_SOURCE} ${MCP_EXPORTS_SOURCE} ${MCP_AUTH_TOKEN} ${MCP_SERVER_URL} ${APP_TOKEN} ${AUTH_REALM} ${CORS_ORIGIN}'
 vars="$vars ${APP_NGINX_VARS:-}"
 
 need GLEN_APP
