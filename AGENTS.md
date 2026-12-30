@@ -105,7 +105,7 @@ For private data modules (rclone sidecar, oauth2-proxy, private parquet credenti
 The app runs glen core, pinned to a release tag. `index.html` loads it at that tag, and `layers-input.json` names the plugins at the same tag. glen core adds MapLibre, PMTiles, the chat's libraries and its own stylesheets itself, with their integrity hashes, so the page lists none of them:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v4.5.0/core/main.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.20.0/core/main.js"></script>
 ```
 
 Move every `glen@<tag>` URL in both files together. `scripts/build-wasm-copy.py` builds the browser-only GitHub Pages copy from these same files: there the MCP plugin runs geo-query-wasm in a Web Worker instead of calling duckdb-mcp, and the hex plugin loads the same geo-query-wasm release.
